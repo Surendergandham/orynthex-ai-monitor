@@ -33,12 +33,14 @@ class ModelMetadataRepository {
     return models.map((m) {
       OllamaProcess? matchedProcess;
       for (var p in running) {
-        if (p.name == m.name || p.model == m.name) {
+        // Match strictly by digest if available and valid
+        if (p.digest.isNotEmpty && m.digest.isNotEmpty && p.digest == m.digest) {
           matchedProcess = p;
           break;
         }
-        // Fallback: match by base name without tags (e.g. gemma4:latest == gemma4)
-        if (p.name.split(':').first == m.name.split(':').first) {
+        
+        // Fallback: match by precise name
+        if (p.name == m.name || p.model == m.name) {
           matchedProcess = p;
           break;
         }

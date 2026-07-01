@@ -193,12 +193,14 @@ class OllamaModel {
   final String name;
   final String modifiedAt;
   final int size;
+  final String digest;
   final OllamaModelDetails details;
 
   OllamaModel({
     required this.name,
     required this.modifiedAt,
     required this.size,
+    required this.digest,
     required this.details,
   });
 
@@ -207,6 +209,7 @@ class OllamaModel {
       name: json['name'] ?? '',
       modifiedAt: json['modified_at'] ?? '',
       size: json['size'] ?? 0,
+      digest: json['digest'] ?? '',
       details: OllamaModelDetails.fromJson(json['details'] ?? {}),
     );
   }
@@ -240,12 +243,14 @@ class OllamaProcess {
   final String model;
   final int size;
   final int sizeVram;
+  final String digest;
 
   OllamaProcess({
     required this.name,
     required this.model,
     required this.size,
     required this.sizeVram,
+    required this.digest,
   });
 
   factory OllamaProcess.fromJson(Map<String, dynamic> json) {
@@ -254,6 +259,7 @@ class OllamaProcess {
       model: json['model'] ?? '',
       size: json['size'] ?? 0,
       sizeVram: json['size_vram'] ?? 0,
+      digest: json['digest'] ?? '',
     );
   }
 }
