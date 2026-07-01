@@ -13,7 +13,7 @@ OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
 async def get_models():
     try:
         async with httpx.AsyncClient() as client:
-            response = await client.get(f"{OLLAMA_BASE_URL}/api/tags", timeout=2.0)
+            response = await client.get(f"{OLLAMA_BASE_URL}/api/tags", timeout=10.0)
             if response.status_code == 200:
                 return response.json()
     except Exception as e:
@@ -25,7 +25,7 @@ async def get_models():
 async def get_running_models():
     try:
         async with httpx.AsyncClient() as client:
-            response = await client.get(f"{OLLAMA_BASE_URL}/api/ps", timeout=2.0)
+            response = await client.get(f"{OLLAMA_BASE_URL}/api/ps", timeout=10.0)
             if response.status_code == 200:
                 return response.json()
     except Exception as e:

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:orynthex_monitor/providers/connection_provider.dart';
@@ -29,12 +30,23 @@ class ModelMetadataRepository {
     final models = results[0] as List<OllamaModel>;
     final running = results[1] as List<OllamaProcess>;
 
-    final runningMap = { for (var p in running) p.name : p };
-
     return models.map((m) {
+      OllamaProcess? matchedProcess;
+      for (var p in running) {
+        if (p.name == m.name || p.model == m.name) {
+          matchedProcess = p;
+          break;
+        }
+        // Fallback: match by base name without tags (e.g. gemma4:latest == gemma4)
+        if (p.name.split(':').first == m.name.split(':').first) {
+          matchedProcess = p;
+          break;
+        }
+      }
+
       return EnrichedModel(
         model: m,
-        process: runningMap[m.name],
+        process: matchedProcess,
       );
     }).toList();
   }
@@ -87,9 +99,11 @@ class ModelsState {
 
 class ModelsNotifier extends StateNotifier<AsyncValue<ModelsState>> {
   final ModelMetadataRepository repo;
+  Timer? _timer;
 
   ModelsNotifier(this.repo) : super(const AsyncValue.loading()) {
     _init();
+    _timer = Timer.periodic(const Duration(seconds: 5), (_) => _poll());
   }
 
   Future<void> _init() async {
@@ -106,6 +120,17 @@ class ModelsNotifier extends StateNotifier<AsyncValue<ModelsState>> {
       state = AsyncValue.data(_applyFilters(initialState));
     } catch (e, st) {
       state = AsyncValue.error(e, st);
+    }
+  }
+
+  Future<void> _poll() async {
+    if (state.valueOrNull == null) return;
+    try {
+      final models = await repo.getEnrichedModels();
+      // Silently update to avoid rebuilding the loading spinner
+      state = AsyncValue.data(_applyFilters(state.valueOrNull!.copyWith(allModels: models)));
+    } catch (_) {
+      // Ignore poll errors to prevent flashing error state
     }
   }
 
@@ -179,6 +204,12 @@ class ModelsNotifier extends StateNotifier<AsyncValue<ModelsState>> {
     }
 
     return currentState.copyWith(displayedModels: filtered);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 }
 
