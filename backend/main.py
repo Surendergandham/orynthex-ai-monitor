@@ -5,7 +5,7 @@ from backend.database import engine
 from sqlalchemy import text
 from backend.models import Base
 from backend.routers import telemetry, models, dashboard, live, devices, requests, analytics, logs, settings, server, ollama, topology, health
-from backend import models, migrate_db
+from backend import migrate_db
 from backend.collectors.system_stats import start_collector
 
 # Ensure DB schema is migrated/updated for SQLite columns
