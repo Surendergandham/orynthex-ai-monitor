@@ -1,0 +1,178 @@
+import 'package:dio/dio.dart';
+
+class MetricSnapshot {
+  final double cpuPercent;
+  final double ramPercent;
+  final double gpuPercent;
+  final double vramPercent;
+  final double temperature;
+  final double powerDrawWatts;
+  final double networkRxKbps;
+  final double networkTxKbps;
+  final int totalBytesReceived;
+  final int totalBytesSent;
+  final DateTime timestamp;
+
+  MetricSnapshot({
+    required this.cpuPercent,
+    required this.ramPercent,
+    required this.gpuPercent,
+    required this.vramPercent,
+    required this.temperature,
+    required this.powerDrawWatts,
+    required this.networkRxKbps,
+    required this.networkTxKbps,
+    required this.totalBytesReceived,
+    required this.totalBytesSent,
+    required this.timestamp,
+  });
+
+  factory MetricSnapshot.fromJson(Map<String, dynamic> json) {
+    return MetricSnapshot(
+      cpuPercent: (json['cpu_percent'] ?? 0.0).toDouble(),
+      ramPercent: (json['ram_percent'] ?? 0.0).toDouble(),
+      gpuPercent: (json['gpu_percent'] ?? 0.0).toDouble(),
+      vramPercent: (json['vram_percent'] ?? 0.0).toDouble(),
+      temperature: (json['temperature'] ?? 0.0).toDouble(),
+      powerDrawWatts: (json['power_draw_watts'] ?? 0.0).toDouble(),
+      networkRxKbps: (json['network_rx_kbps'] ?? 0.0).toDouble(),
+      networkTxKbps: (json['network_tx_kbps'] ?? 0.0).toDouble(),
+      totalBytesReceived: json['total_bytes_received'] ?? 0,
+      totalBytesSent: json['total_bytes_sent'] ?? 0,
+      timestamp: json['timestamp'] != null ? DateTime.parse(json['timestamp']) : DateTime.now(),
+    );
+  }
+}
+
+class DashboardSummary {
+  final String status;
+  final MetricSnapshot? latestMetrics;
+  final int totalDevices;
+  final int totalRequests;
+
+  DashboardSummary({
+    required this.status,
+    this.latestMetrics,
+    required this.totalDevices,
+    required this.totalRequests,
+  });
+
+  factory DashboardSummary.fromJson(Map<String, dynamic> json) {
+    return DashboardSummary(
+      status: json['status'] ?? 'unknown',
+      latestMetrics: json['latest_metrics'] != null
+          ? MetricSnapshot.fromJson(json['latest_metrics'])
+          : null,
+      totalDevices: json['total_devices'] ?? 0,
+      totalRequests: json['total_requests'] ?? 0,
+    );
+  }
+}
+
+class ApiClient {
+  final Dio _dio;
+
+  ApiClient(this._dio);
+
+  Future<DashboardSummary> getDashboardSummary() async {
+    try {
+      final response = await _dio.get('/dashboard/');
+      return DashboardSummary.fromJson(response.data);
+    } catch (e) {
+      throw Exception('Failed to fetch dashboard summary: $e');
+    }
+  }
+
+  Future<List<OllamaModel>> getModels() async {
+    try {
+      final response = await _dio.get('/models/');
+      if (response.data['models'] != null) {
+        return (response.data['models'] as List).map((e) => OllamaModel.fromJson(e)).toList();
+      }
+      return [];
+    } catch (e) {
+      throw Exception('Failed to fetch models: $e');
+    }
+  }
+
+  Future<List<OllamaProcess>> getRunningModels() async {
+    try {
+      final response = await _dio.get('/models/ps');
+      if (response.data['models'] != null) {
+        return (response.data['models'] as List).map((e) => OllamaProcess.fromJson(e)).toList();
+      }
+      return [];
+    } catch (e) {
+      throw Exception('Failed to fetch running models: $e');
+    }
+  }
+}
+
+class OllamaModel {
+  final String name;
+  final String modifiedAt;
+  final int size;
+  final OllamaModelDetails details;
+
+  OllamaModel({
+    required this.name,
+    required this.modifiedAt,
+    required this.size,
+    required this.details,
+  });
+
+  factory OllamaModel.fromJson(Map<String, dynamic> json) {
+    return OllamaModel(
+      name: json['name'] ?? '',
+      modifiedAt: json['modified_at'] ?? '',
+      size: json['size'] ?? 0,
+      details: OllamaModelDetails.fromJson(json['details'] ?? {}),
+    );
+  }
+}
+
+class OllamaModelDetails {
+  final String format;
+  final String family;
+  final String parameterSize;
+  final String quantizationLevel;
+
+  OllamaModelDetails({
+    required this.format,
+    required this.family,
+    required this.parameterSize,
+    required this.quantizationLevel,
+  });
+
+  factory OllamaModelDetails.fromJson(Map<String, dynamic> json) {
+    return OllamaModelDetails(
+      format: json['format'] ?? '',
+      family: json['family'] ?? '',
+      parameterSize: json['parameter_size'] ?? '',
+      quantizationLevel: json['quantization_level'] ?? '',
+    );
+  }
+}
+
+class OllamaProcess {
+  final String name;
+  final String model;
+  final int size;
+  final int sizeVram;
+
+  OllamaProcess({
+    required this.name,
+    required this.model,
+    required this.size,
+    required this.sizeVram,
+  });
+
+  factory OllamaProcess.fromJson(Map<String, dynamic> json) {
+    return OllamaProcess(
+      name: json['name'] ?? '',
+      model: json['model'] ?? '',
+      size: json['size'] ?? 0,
+      sizeVram: json['size_vram'] ?? 0,
+    );
+  }
+}

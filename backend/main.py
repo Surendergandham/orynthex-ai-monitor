@@ -1,0 +1,41 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from backend.database import engine
+from backend.models import Base
+from backend.routers import telemetry, models, dashboard, live, devices, requests, analytics, logs, settings, server, ollama, topology
+from backend.collectors.system_stats import start_collector
+
+# Create database tables
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(title="Orynthex Monitor API")
+
+@app.on_event("startup")
+def startup_event():
+    start_collector()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(telemetry.router)
+app.include_router(models.router)
+app.include_router(dashboard.router)
+app.include_router(live.router)
+app.include_router(devices.router)
+app.include_router(requests.router)
+app.include_router(analytics.router)
+app.include_router(logs.router)
+app.include_router(settings.router)
+app.include_router(server.router)
+app.include_router(ollama.router)
+app.include_router(topology.router)
+
+@app.get("/")
+def read_root():
+    return {"message": "Orynthex Monitor API is running"}
