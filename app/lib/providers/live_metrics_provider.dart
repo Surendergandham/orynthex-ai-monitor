@@ -86,10 +86,22 @@ class LiveMetricsNotifier extends StateNotifier<AsyncValue<LiveMetricsBuffer>> {
         state = AsyncValue.data(currentBuffer.add(snapshot, timeRange.duration));
       }, onError: (error) {
         state = AsyncValue.error(error, StackTrace.current);
+        _reconnect();
+      }, onDone: () {
+        _reconnect();
       });
     } catch (e, st) {
       state = AsyncValue.error(e, st);
+      _reconnect();
     }
+  }
+
+  void _reconnect() {
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted) {
+        _connect();
+      }
+    });
   }
   
   List<MetricSnapshot> getDecimatedData() {

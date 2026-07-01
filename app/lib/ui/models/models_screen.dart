@@ -157,7 +157,7 @@ class ModelsScreen extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.all(32.0),
               child: Text(
-                'Failed to connect to Ollama: $err\nEnsure Ollama is running on localhost.', 
+                'Failed to fetch models: $err\nEnsure your backend server can reach Ollama.', 
                 textAlign: TextAlign.center, 
                 style: const TextStyle(color: AppTheme.red)
               ),

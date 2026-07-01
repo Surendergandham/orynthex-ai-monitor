@@ -3,23 +3,35 @@ import asyncio
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+import os
+
 router = APIRouter(prefix="/api/models", tags=["models"])
 
-# Mocking the models response based on Ollama's API structure
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
+
 @router.get("/")
 async def get_models():
-    # In a real scenario, this would proxy to http://localhost:11434/api/tags
-    # We'll simulate fetching from Ollama directly or return mock data.
     try:
         async with httpx.AsyncClient() as client:
-            response = await client.get("http://localhost:11434/api/tags", timeout=2.0)
+            response = await client.get(f"{OLLAMA_BASE_URL}/api/tags", timeout=2.0)
             if response.status_code == 200:
-                data = response.json()
-                return data.get("models", [])
+                return response.json()
     except Exception as e:
         pass
         
-    return []
+    return {"models": []}
+
+@router.get("/ps")
+async def get_running_models():
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.get(f"{OLLAMA_BASE_URL}/api/ps", timeout=2.0)
+            if response.status_code == 200:
+                return response.json()
+    except Exception as e:
+        pass
+        
+    return {"models": []}
 
 class ModelActionPayload(BaseModel):
     model_name: str
