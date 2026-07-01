@@ -15,16 +15,13 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       extendBody: true,
-      body: _AnimatedBranchContainer(
-        currentIndex: navigationShell.currentIndex,
-        children: navigationShell.children,
-      ),
+      body: navigationShell,
       bottomNavigationBar: _buildFloatingBottomNav(context, ref),
     );
   }
 
   Widget _buildFloatingBottomNav(BuildContext context, WidgetRef ref) {
-    final liveMetricsAsync = ref.watch(liveMetricsWebSocketProvider);
+    final liveMetricsAsync = ref.watch(liveMetricsProvider);
     final bool isOnline = liveMetricsAsync.hasValue && !liveMetricsAsync.hasError;
 
     return Padding(
@@ -142,44 +139,6 @@ class AppShell extends ConsumerWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _AnimatedBranchContainer extends StatelessWidget {
-  const _AnimatedBranchContainer({
-    required this.currentIndex,
-    required this.children,
-  });
-
-  final int currentIndex;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: children.asMap().entries.map((entry) {
-        final int index = entry.key;
-        final Widget child = entry.value;
-
-        return AnimatedOpacity(
-          opacity: index == currentIndex ? 1.0 : 0.0,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOutCubic,
-          child: IgnorePointer(
-            ignoring: index != currentIndex,
-            child: TickerMode(
-              enabled: index == currentIndex,
-              child: AnimatedScale(
-                scale: index == currentIndex ? 1.0 : 0.96,
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOutCubic,
-                child: child,
-              ),
-            ),
-          ),
-        );
-      }).toList(),
     );
   }
 }

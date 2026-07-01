@@ -3,8 +3,12 @@ import 'package:dio/dio.dart';
 class MetricSnapshot {
   final double cpuPercent;
   final double ramPercent;
+  final double ramUsedGb;
+  final double ramTotalGb;
   final double gpuPercent;
   final double vramPercent;
+  final double vramUsedGb;
+  final double vramTotalGb;
   final double temperature;
   final double powerDrawWatts;
   final double networkRxKbps;
@@ -16,8 +20,12 @@ class MetricSnapshot {
   MetricSnapshot({
     required this.cpuPercent,
     required this.ramPercent,
+    required this.ramUsedGb,
+    required this.ramTotalGb,
     required this.gpuPercent,
     required this.vramPercent,
+    required this.vramUsedGb,
+    required this.vramTotalGb,
     required this.temperature,
     required this.powerDrawWatts,
     required this.networkRxKbps,
@@ -31,8 +39,12 @@ class MetricSnapshot {
     return MetricSnapshot(
       cpuPercent: (json['cpu_percent'] ?? 0.0).toDouble(),
       ramPercent: (json['ram_percent'] ?? 0.0).toDouble(),
+      ramUsedGb: (json['ram_used_gb'] ?? 0.0).toDouble(),
+      ramTotalGb: (json['ram_total_gb'] ?? 0.0).toDouble(),
       gpuPercent: (json['gpu_percent'] ?? 0.0).toDouble(),
       vramPercent: (json['vram_percent'] ?? 0.0).toDouble(),
+      vramUsedGb: (json['vram_used_gb'] ?? 0.0).toDouble(),
+      vramTotalGb: (json['vram_total_gb'] ?? 0.0).toDouble(),
       temperature: (json['temperature'] ?? 0.0).toDouble(),
       powerDrawWatts: (json['power_draw_watts'] ?? 0.0).toDouble(),
       networkRxKbps: (json['network_rx_kbps'] ?? 0.0).toDouble(),

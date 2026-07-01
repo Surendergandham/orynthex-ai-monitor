@@ -183,6 +183,6 @@ class ModelsNotifier extends StateNotifier<AsyncValue<ModelsState>> {
 }
 
 final modelsNotifierProvider = StateNotifierProvider<ModelsNotifier, AsyncValue<ModelsState>>((ref) {
-  final repo = ref.watch(modelRepositoryProvider);
+  final repo = ref.watch(modelMetadataRepositoryProvider);
   return ModelsNotifier(repo);
 });

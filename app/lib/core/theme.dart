@@ -16,7 +16,7 @@ class AppTheme {
       brightness: Brightness.dark,
       scaffoldBackgroundColor: background,
       primaryColor: blue,
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         elevation: 0,

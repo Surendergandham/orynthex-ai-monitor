@@ -11,7 +11,7 @@ class DashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final summaryAsync = ref.watch(dashboardSummaryProvider);
-    final liveMetricsAsync = ref.watch(liveMetricsWebSocketProvider);
+    final liveMetricsAsync = ref.watch(liveMetricsProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -60,56 +60,62 @@ class DashboardScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
               liveMetricsAsync.when(
-                data: (metrics) => GridView.count(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 16,
-                  crossAxisSpacing: 16,
-                  childAspectRatio: 1.2,
-                  children: [
-                    MetricCard(
-                      title: 'CPU',
-                      value: '${metrics.cpuPercent.toStringAsFixed(1)}%',
-                      glowColor: AppTheme.blue,
-                      icon: const Icon(Icons.memory, color: AppTheme.blue, size: 16),
-                      subtitle: 'Overall Usage',
-                    ),
-                    MetricCard(
-                      title: 'RAM',
-                      value: '${metrics.ramPercent.toStringAsFixed(1)}%',
-                      glowColor: AppTheme.cyan,
-                      icon: const Icon(Icons.storage, color: AppTheme.cyan, size: 16),
-                      subtitle: 'Memory Pressure',
-                    ),
-                    MetricCard(
-                      title: 'GPU',
-                      value: '${metrics.gpuPercent.toStringAsFixed(1)}%',
-                      glowColor: AppTheme.purple,
-                      icon: const Icon(Icons.developer_board, color: AppTheme.purple, size: 16),
-                      subtitle: 'NVIDIA Stats',
-                    ),
-                    MetricCard(
-                      title: 'VRAM',
-                      value: '${metrics.vramPercent.toStringAsFixed(1)}%',
-                      glowColor: AppTheme.orange,
-                      icon: const Icon(Icons.sd_card, color: AppTheme.orange, size: 16),
-                      subtitle: 'Video Memory',
-                    ),
-                    MetricCard(
-                      title: 'TEMP',
-                      value: '${metrics.temperature.toStringAsFixed(0)}°C',
-                      glowColor: metrics.temperature > 80 ? AppTheme.red : AppTheme.green,
-                      icon: const Icon(Icons.thermostat, color: AppTheme.green, size: 16),
-                    ),
-                    MetricCard(
-                      title: 'POWER',
-                      value: '${metrics.powerDrawWatts.toStringAsFixed(0)}W',
-                      glowColor: AppTheme.red,
-                      icon: const Icon(Icons.electric_bolt, color: AppTheme.red, size: 16),
-                    ),
-                  ],
-                ),
+                data: (metrics) {
+                  if (metrics.latest == null) {
+                    return const Center(child: Padding(padding: EdgeInsets.all(32.0), child: CircularProgressIndicator()));
+                  }
+                  final latest = metrics.latest!;
+                  return GridView.count(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 16,
+                    crossAxisSpacing: 16,
+                    childAspectRatio: 1.2,
+                    children: [
+                      MetricCard(
+                        title: 'CPU',
+                        value: '${latest.cpuPercent.toStringAsFixed(1)}%',
+                        glowColor: AppTheme.blue,
+                        icon: const Icon(Icons.memory, color: AppTheme.blue, size: 16),
+                        subtitle: 'Overall Usage',
+                      ),
+                      MetricCard(
+                        title: 'RAM',
+                        value: '${latest.ramUsedGb.toStringAsFixed(1)} / ${latest.ramTotalGb.toStringAsFixed(0)} GB (${latest.ramPercent.toStringAsFixed(0)}%)',
+                        glowColor: AppTheme.cyan,
+                        icon: const Icon(Icons.storage, color: AppTheme.cyan, size: 16),
+                        subtitle: 'Memory Pressure',
+                      ),
+                      MetricCard(
+                        title: 'GPU',
+                        value: '${latest.gpuPercent.toStringAsFixed(1)}%',
+                        glowColor: AppTheme.purple,
+                        icon: const Icon(Icons.developer_board, color: AppTheme.purple, size: 16),
+                        subtitle: 'NVIDIA Stats',
+                      ),
+                      MetricCard(
+                        title: 'VRAM',
+                        value: '${latest.vramUsedGb.toStringAsFixed(1)} / ${latest.vramTotalGb.toStringAsFixed(0)} GB (${latest.vramPercent.toStringAsFixed(0)}%)',
+                        glowColor: AppTheme.orange,
+                        icon: const Icon(Icons.sd_card, color: AppTheme.orange, size: 16),
+                        subtitle: 'Video Memory',
+                      ),
+                      MetricCard(
+                        title: 'TEMP',
+                        value: '${latest.temperature.toStringAsFixed(0)}°C',
+                        glowColor: latest.temperature > 80 ? AppTheme.red : AppTheme.green,
+                        icon: const Icon(Icons.thermostat, color: AppTheme.green, size: 16),
+                      ),
+                      MetricCard(
+                        title: 'POWER',
+                        value: '${latest.powerDrawWatts.toStringAsFixed(0)}W',
+                        glowColor: AppTheme.red,
+                        icon: const Icon(Icons.electric_bolt, color: AppTheme.red, size: 16),
+                      ),
+                    ],
+                  );
+                },
                 loading: () => const Center(
                   child: Padding(
                     padding: EdgeInsets.all(32.0),

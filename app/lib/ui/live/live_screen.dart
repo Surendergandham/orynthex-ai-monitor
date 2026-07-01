@@ -5,13 +5,14 @@ import 'package:orynthex_monitor/providers/live_metrics_provider.dart';
 import 'package:orynthex_monitor/ui/widgets/glass_card.dart';
 import 'package:orynthex_monitor/ui/widgets/animated_line_chart.dart';
 import 'package:orynthex_monitor/ui/widgets/metric_card.dart';
+import 'package:orynthex_monitor/core/threshold_config.dart';
 
 class LiveScreen extends ConsumerWidget {
   const LiveScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final liveMetricsAsync = ref.watch(liveMetricsHistoryProvider);
+    final liveMetricsAsync = ref.watch(liveMetricsProvider);
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -21,7 +22,7 @@ class LiveScreen extends ConsumerWidget {
       ),
       body: liveMetricsAsync.when(
         data: (history) {
-          if (history.history.isEmpty) {
+          if (history.realtimeBuffer.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
           final latest = history.latest!;
@@ -82,7 +83,7 @@ class LiveScreen extends ConsumerWidget {
                   children: [
                     Expanded(child: MetricCard(title: 'CPU', value: '${latest.cpuPercent.toStringAsFixed(0)}%', glowColor: AppTheme.blue, icon: const Icon(Icons.memory, color: AppTheme.blue, size: 16))),
                     const SizedBox(width: 16),
-                    Expanded(child: MetricCard(title: 'RAM', value: '${latest.ramPercent.toStringAsFixed(0)}%', glowColor: AppTheme.cyan, icon: const Icon(Icons.storage, color: AppTheme.cyan, size: 16))),
+                    Expanded(child: MetricCard(title: 'RAM', value: '${latest.ramUsedGb.toStringAsFixed(1)} / ${latest.ramTotalGb.toStringAsFixed(0)} GB (${latest.ramPercent.toStringAsFixed(0)}%)', glowColor: AppTheme.cyan, icon: const Icon(Icons.storage, color: AppTheme.cyan, size: 16))),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -90,7 +91,15 @@ class LiveScreen extends ConsumerWidget {
                   children: [
                     Expanded(child: MetricCard(title: 'GPU', value: '${latest.gpuPercent.toStringAsFixed(0)}%', glowColor: AppTheme.purple, icon: const Icon(Icons.developer_board, color: AppTheme.purple, size: 16))),
                     const SizedBox(width: 16),
+                    Expanded(child: MetricCard(title: 'VRAM', value: '${latest.vramUsedGb.toStringAsFixed(1)} / ${latest.vramTotalGb.toStringAsFixed(0)} GB (${latest.vramPercent.toStringAsFixed(0)}%)', glowColor: AppTheme.orange, icon: const Icon(Icons.sd_card, color: AppTheme.orange, size: 16))),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
                     Expanded(child: MetricCard(title: 'POWER', value: '${latest.powerDrawWatts.toStringAsFixed(0)}W', glowColor: AppTheme.red, icon: const Icon(Icons.electric_bolt, color: AppTheme.red, size: 16))),
+                    const SizedBox(width: 16),
+                    Expanded(child: MetricCard(title: 'NETWORK', value: '${latest.networkRxKbps.toStringAsFixed(0)} ↓  ${latest.networkTxKbps.toStringAsFixed(0)} ↑ KB/s', glowColor: AppTheme.green, icon: const Icon(Icons.wifi, color: AppTheme.green, size: 16))),
                   ],
                 ),
                 
@@ -103,9 +112,9 @@ class LiveScreen extends ConsumerWidget {
                   glowColor: AppTheme.blue,
                   child: AnimatedLineChart(
                     title: 'CPU USAGE',
-                    data: history.history,
+                    data: history.realtimeBuffer,
                     valueMapper: (m) => m.cpuPercent,
-                    glowColor: AppTheme.blue,
+                    thresholds: ThresholdConfig.cpu,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -113,9 +122,9 @@ class LiveScreen extends ConsumerWidget {
                   glowColor: AppTheme.cyan,
                   child: AnimatedLineChart(
                     title: 'RAM USAGE',
-                    data: history.history,
+                    data: history.realtimeBuffer,
                     valueMapper: (m) => m.ramPercent,
-                    glowColor: AppTheme.cyan,
+                    thresholds: ThresholdConfig.ram,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -123,9 +132,9 @@ class LiveScreen extends ConsumerWidget {
                   glowColor: AppTheme.purple,
                   child: AnimatedLineChart(
                     title: 'GPU USAGE',
-                    data: history.history,
+                    data: history.realtimeBuffer,
                     valueMapper: (m) => m.gpuPercent,
-                    glowColor: AppTheme.purple,
+                    thresholds: ThresholdConfig.gpu,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -133,9 +142,9 @@ class LiveScreen extends ConsumerWidget {
                   glowColor: AppTheme.orange,
                   child: AnimatedLineChart(
                     title: 'VRAM USAGE',
-                    data: history.history,
+                    data: history.realtimeBuffer,
                     valueMapper: (m) => m.vramPercent,
-                    glowColor: AppTheme.orange,
+                    thresholds: ThresholdConfig.vram,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -143,10 +152,32 @@ class LiveScreen extends ConsumerWidget {
                   glowColor: AppTheme.red,
                   child: AnimatedLineChart(
                     title: 'POWER DRAW (W)',
-                    data: history.history,
+                    data: history.realtimeBuffer,
                     valueMapper: (m) => m.powerDrawWatts,
-                    glowColor: AppTheme.red,
+                    thresholds: ThresholdConfig.power,
                     maxY: 400, // typical RTX card max power
+                  ),
+                ),
+                const SizedBox(height: 16),
+                GlassCard(
+                  glowColor: AppTheme.green,
+                  child: AnimatedLineChart(
+                    title: 'NETWORK RX (KB/s)',
+                    data: history.realtimeBuffer,
+                    valueMapper: (m) => m.networkRxKbps,
+                    thresholds: ThresholdConfig.cpu, // fallback colors
+                    maxY: 10000, 
+                  ),
+                ),
+                const SizedBox(height: 16),
+                GlassCard(
+                  glowColor: AppTheme.cyan,
+                  child: AnimatedLineChart(
+                    title: 'NETWORK TX (KB/s)',
+                    data: history.realtimeBuffer,
+                    valueMapper: (m) => m.networkTxKbps,
+                    thresholds: ThresholdConfig.cpu, // fallback colors
+                    maxY: 10000, 
                   ),
                 ),
               ],
