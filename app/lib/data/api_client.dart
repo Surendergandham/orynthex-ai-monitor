@@ -56,16 +56,47 @@ class MetricSnapshot {
   }
 }
 
+class ActiveClient {
+  final String clientId;
+  final String deviceName;
+  final String appName;
+  final String platform;
+  final DateTime lastSeen;
+  final String currentModel;
+
+  ActiveClient({
+    required this.clientId,
+    required this.deviceName,
+    required this.appName,
+    required this.platform,
+    required this.lastSeen,
+    required this.currentModel,
+  });
+
+  factory ActiveClient.fromJson(Map<String, dynamic> json) {
+    return ActiveClient(
+      clientId: json['client_id'] ?? '',
+      deviceName: json['device_name'] ?? 'Unknown',
+      appName: json['app_name'] ?? 'Unknown',
+      platform: json['platform'] ?? 'Unknown',
+      lastSeen: DateTime.parse(json['last_seen']),
+      currentModel: json['current_model'] ?? 'Unknown',
+    );
+  }
+}
+
 class DashboardSummary {
   final String status;
   final MetricSnapshot? latestMetrics;
-  final int activeClients;
+  final int activeClientsCount;
+  final List<ActiveClient> activeClientsList;
   final int totalRequests;
 
   DashboardSummary({
     required this.status,
     this.latestMetrics,
-    required this.activeClients,
+    required this.activeClientsCount,
+    required this.activeClientsList,
     required this.totalRequests,
   });
 
@@ -75,7 +106,11 @@ class DashboardSummary {
       latestMetrics: json['latest_metrics'] != null
           ? MetricSnapshot.fromJson(json['latest_metrics'])
           : null,
-      activeClients: json['active_clients'] ?? 0,
+      activeClientsCount: json['active_clients_count'] ?? 0,
+      activeClientsList: (json['active_clients_list'] as List<dynamic>?)
+              ?.map((e) => ActiveClient.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
       totalRequests: json['total_requests'] ?? 0,
     );
   }

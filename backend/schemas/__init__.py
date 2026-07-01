@@ -51,10 +51,25 @@ class TelemetryReport(BaseModel):
 class DeviceBase(BaseModel):
     device_name: str
     ip_address: str
+    client_id: Optional[str] = None
     favorite_model: Optional[str] = None
+    app_version: Optional[str] = None
+    ollama_endpoint: Optional[str] = None
+    current_model: Optional[str] = None
+    operating_system: Optional[str] = None
+    source_apps_json: Optional[str] = None
 
 class Device(DeviceBase):
     model_config = ConfigDict(from_attributes=True)
     id: int
     last_seen: datetime
-    request_count: int
+
+class ClientHeartbeat(BaseModel):
+    client_id: str
+    app_name: str
+    app_version: str
+    device_name: str
+    platform: str
+    ip_address: str
+    ollama_endpoint: str
+    current_model: str

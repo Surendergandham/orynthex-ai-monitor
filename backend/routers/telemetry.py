@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 import datetime
+import json
 
 from backend.database import get_db
 from backend import models, schemas
@@ -43,5 +44,45 @@ def report_telemetry(report: schemas.TelemetryReport, db: Session = Depends(get_
     )
     db.add(req_log)
     
+    db.commit()
+    return {"status": "ok"}
+
+@router.post("/client")
+def client_heartbeat(payload: schemas.ClientHeartbeat, db: Session = Depends(get_db)):
+    device = db.query(models.Device).filter(models.Device.client_id == payload.client_id).first()
+    
+    if not device:
+        device = models.Device(
+            client_id=payload.client_id,
+            device_name=payload.device_name,
+            operating_system=payload.platform,
+            ip_address=payload.ip_address,
+            app_version=payload.app_version,
+            ollama_endpoint=payload.ollama_endpoint,
+            current_model=payload.current_model,
+            source_apps_json=json.dumps([payload.app_name]),
+            last_seen=datetime.datetime.utcnow(),
+            first_seen=datetime.datetime.utcnow(),
+        )
+        db.add(device)
+    else:
+        device.device_name = payload.device_name
+        device.operating_system = payload.platform
+        device.ip_address = payload.ip_address
+        device.app_version = payload.app_version
+        device.ollama_endpoint = payload.ollama_endpoint
+        device.current_model = payload.current_model
+        device.last_seen = datetime.datetime.utcnow()
+        
+        apps = []
+        if device.source_apps_json:
+            try:
+                apps = json.loads(device.source_apps_json)
+            except:
+                pass
+        if payload.app_name not in apps:
+            apps.append(payload.app_name)
+            device.source_apps_json = json.dumps(apps)
+            
     db.commit()
     return {"status": "ok"}

@@ -36,12 +36,13 @@ class MetricSnapshot(Base):
 class Device(Base):
     __tablename__ = "devices"
     id = Column(Integer, primary_key=True, index=True)
+    client_id = Column(String, unique=True, index=True)
     device_name = Column(String)
     device_type = Column(String, default="unknown")
     operating_system = Column(String, default="unknown")
     manufacturer = Column(String, nullable=True)
     model_name = Column(String, nullable=True)
-    ip_address = Column(String, unique=True, index=True)
+    ip_address = Column(String, index=True)
     last_ip_address = Column(String, nullable=True)
     first_seen = Column(DateTime, default=datetime.datetime.utcnow)
     last_seen = Column(DateTime, default=datetime.datetime.utcnow)
@@ -49,6 +50,9 @@ class Device(Base):
     total_tokens_generated = Column(Integer, default=0)
     favorite_model = Column(String, nullable=True)
     source_apps_json = Column(String, default="[]")
+    app_version = Column(String, nullable=True)
+    ollama_endpoint = Column(String, nullable=True)
+    current_model = Column(String, nullable=True)
     
     requests = relationship("RequestLog", back_populates="device")
 
