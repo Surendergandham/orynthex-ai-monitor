@@ -168,7 +168,15 @@ class ApiClient {
     try {
       final response = await _dio.get('/models/');
       if (response.data['models'] != null) {
-        return (response.data['models'] as List).map((e) => OllamaModel.fromJson(e)).toList();
+        final List<OllamaModel> parsedModels = [];
+        for (var e in response.data['models']) {
+          try {
+            parsedModels.add(OllamaModel.fromJson(e));
+          } catch (parseErr) {
+            // Skip invalid models instead of crashing the whole list
+          }
+        }
+        return parsedModels;
       }
       return [];
     } catch (e) {
@@ -180,7 +188,13 @@ class ApiClient {
     try {
       final response = await _dio.get('/models/ps');
       if (response.data['models'] != null) {
-        return (response.data['models'] as List).map((e) => OllamaProcess.fromJson(e)).toList();
+        final List<OllamaProcess> parsedProcs = [];
+        for (var e in response.data['models']) {
+          try {
+            parsedProcs.add(OllamaProcess.fromJson(e));
+          } catch (parseErr) {}
+        }
+        return parsedProcs;
       }
       return [];
     } catch (e) {
@@ -208,7 +222,7 @@ class OllamaModel {
     return OllamaModel(
       name: json['name'] ?? '',
       modifiedAt: json['modified_at'] ?? '',
-      size: json['size'] ?? 0,
+      size: (json['size'] as num?)?.toInt() ?? 0,
       digest: json['digest'] ?? '',
       details: OllamaModelDetails.fromJson(json['details'] ?? {}),
     );
@@ -244,6 +258,7 @@ class OllamaProcess {
   final int size;
   final int sizeVram;
   final String digest;
+  final OllamaModelDetails? details;
 
   OllamaProcess({
     required this.name,
@@ -251,15 +266,17 @@ class OllamaProcess {
     required this.size,
     required this.sizeVram,
     required this.digest,
+    this.details,
   });
 
   factory OllamaProcess.fromJson(Map<String, dynamic> json) {
     return OllamaProcess(
       name: json['name'] ?? '',
       model: json['model'] ?? '',
-      size: json['size'] ?? 0,
-      sizeVram: json['size_vram'] ?? 0,
+      size: (json['size'] as num?)?.toInt() ?? 0,
+      sizeVram: (json['size_vram'] as num?)?.toInt() ?? 0,
       digest: json['digest'] ?? '',
+      details: json['details'] != null ? OllamaModelDetails.fromJson(json['details']) : null,
     );
   }
 }

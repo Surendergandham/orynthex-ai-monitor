@@ -39,8 +39,21 @@ class ModelMetadataRepository {
           break;
         }
         
-        // Fallback: match by precise name
-        if (p.name == m.name || p.model == m.name) {
+        // Match by precise name (normalizing :latest tags)
+        final pNameBase = p.name.contains(':') ? p.name : '${p.name}:latest';
+        final mNameBase = m.name.contains(':') ? m.name : '${m.name}:latest';
+        
+        if (pNameBase == mNameBase || p.model == m.name) {
+          matchedProcess = p;
+          break;
+        }
+
+        // Semantic fallback (handles local tagging quirks like gemma4 vs gemma:4b)
+        if (p.details != null && 
+            p.details!.family.isNotEmpty &&
+            p.details!.family == m.details.family && 
+            p.details!.parameterSize == m.details.parameterSize &&
+            p.details!.quantizationLevel == m.details.quantizationLevel) {
           matchedProcess = p;
           break;
         }
