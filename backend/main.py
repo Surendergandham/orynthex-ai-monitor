@@ -2,12 +2,23 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.database import engine
+from sqlalchemy import text
 from backend.models import Base
 from backend.routers import telemetry, models, dashboard, live, devices, requests, analytics, logs, settings, server, ollama, topology
 from backend.collectors.system_stats import start_collector
 
 # Create database tables
 Base.metadata.create_all(bind=engine)
+
+# Migration
+try:
+    with engine.begin() as conn:
+        conn.execute(text("ALTER TABLE metric_snapshots ADD COLUMN ram_used_gb FLOAT DEFAULT 0.0"))
+        conn.execute(text("ALTER TABLE metric_snapshots ADD COLUMN ram_total_gb FLOAT DEFAULT 0.0"))
+        conn.execute(text("ALTER TABLE metric_snapshots ADD COLUMN vram_used_gb FLOAT DEFAULT 0.0"))
+        conn.execute(text("ALTER TABLE metric_snapshots ADD COLUMN vram_total_gb FLOAT DEFAULT 0.0"))
+except Exception:
+    pass # Columns already exist
 
 app = FastAPI(title="Orynthex Monitor API")
 

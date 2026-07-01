@@ -17,8 +17,12 @@ class Server(ServerBase):
 class MetricSnapshotBase(BaseModel):
     cpu_percent: float
     ram_percent: float
+    ram_used_gb: float = 0.0
+    ram_total_gb: float = 0.0
     gpu_percent: float
     vram_percent: float
+    vram_used_gb: float = 0.0
+    vram_total_gb: float = 0.0
     temperature: float
     power_draw_watts: float
 
