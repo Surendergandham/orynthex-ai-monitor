@@ -20,7 +20,7 @@ async def get_health():
     except Exception:
         pass
 
-    overall_status = "healthy" if backend_status and ollama_status else "degraded"
+    overall_status = "healthy" if ollama_status else "offline"
 
     return {
         "backend": backend_status,

@@ -19,10 +19,8 @@ class SystemHealthState {
 
   String get overallStatus {
     if (isChecking && lastChecked == null) return 'checking';
-    if (!health.backend) return 'offline';
-    if (!health.ollama) return 'degraded';
-    if (!websocketConnected) return 'degraded';
-    return 'healthy';
+    if (health.ollama) return 'healthy';
+    return 'offline';
   }
 
   SystemHealthState copyWith({

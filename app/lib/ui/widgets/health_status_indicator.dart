@@ -18,10 +18,7 @@ class HealthStatusIndicator extends ConsumerWidget {
       statusText = 'CHECKING...';
     } else if (healthState.overallStatus == 'healthy') {
       statusColor = AppTheme.green;
-      statusText = 'HEALTHY';
-    } else if (healthState.overallStatus == 'degraded') {
-      statusColor = AppTheme.orange; // Assuming AppTheme.orange is available
-      statusText = 'DEGRADED';
+      statusText = 'ONLINE';
     } else {
       statusColor = AppTheme.red;
       statusText = 'OFFLINE';
