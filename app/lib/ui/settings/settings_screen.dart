@@ -4,6 +4,7 @@ import 'package:orynthex_monitor/core/theme.dart';
 import 'package:orynthex_monitor/data/settings_repository.dart';
 import 'package:orynthex_monitor/providers/connection_provider.dart';
 import 'package:orynthex_monitor/ui/widgets/glass_card.dart';
+import 'package:orynthex_monitor/ui/widgets/health_status_indicator.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -41,32 +42,10 @@ class SettingsScreen extends ConsumerWidget {
                     const Divider(color: Colors.white10, height: 1),
                     _buildReadOnlyField('Ollama URL', conn.ollamaUrl),
                     const Divider(color: Colors.white10, height: 1),
-                    Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(backgroundColor: AppTheme.blue, foregroundColor: Colors.black),
-                              onPressed: () async {
-                                final ok = await tester.pingBackend();
-                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? '🟢 Backend Connected' : '🔴 Backend Offline')));
-                              },
-                              child: const Text('Test Backend'),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(backgroundColor: AppTheme.blue, foregroundColor: Colors.black),
-                              onPressed: () async {
-                                final ok = await tester.pingOllama();
-                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? '🟢 Ollama Connected' : '🔴 Ollama Offline')));
-                              },
-                              child: const Text('Test Ollama'),
-                            ),
-                          ),
-                        ],
+                    const Padding(
+                      padding: EdgeInsets.all(16.0),
+                      child: Center(
+                        child: HealthStatusIndicator(),
                       ),
                     ),
                   ],

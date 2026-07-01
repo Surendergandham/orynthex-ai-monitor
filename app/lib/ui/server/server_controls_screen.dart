@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:orynthex_monitor/core/theme.dart';
 import 'package:orynthex_monitor/data/server_controls_repository.dart';
 import 'package:orynthex_monitor/ui/widgets/glass_card.dart';
+import 'package:orynthex_monitor/ui/widgets/health_status_indicator.dart';
 
 final serverStatusProvider = FutureProvider((ref) async {
   return ref.watch(serverControlsRepositoryProvider).getStatus();
@@ -68,13 +69,7 @@ class ServerControlsScreen extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          Container(width: 12, height: 12, decoration: BoxDecoration(color: status.status == 'online' ? AppTheme.green : AppTheme.red, shape: BoxShape.circle)),
-                          const SizedBox(width: 12),
-                          Text(status.status.toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, letterSpacing: 2)),
-                        ],
-                      ),
+                      const HealthStatusIndicator(),
                       Text('UPTIME: ${status.uptime}', style: const TextStyle(color: Colors.white54, fontFamily: 'monospace')),
                     ],
                   ),

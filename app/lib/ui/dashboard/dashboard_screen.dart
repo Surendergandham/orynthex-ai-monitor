@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:orynthex_monitor/core/theme.dart';
 import 'package:orynthex_monitor/providers/dashboard_provider.dart';
 import 'package:orynthex_monitor/providers/live_metrics_provider.dart';
+import 'package:orynthex_monitor/providers/connection_provider.dart';
+import 'package:orynthex_monitor/ui/widgets/health_status_indicator.dart';
 import 'package:orynthex_monitor/ui/widgets/metric_card.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -15,26 +17,32 @@ class DashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Orynthex',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.5,
-          ),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16.0),
-            child: Center(
-              child: summaryAsync.when(
-                data: (summary) => _buildStatusIndicator(summary.status == 'online'),
-                loading: () => const SizedBox(
-                  width: 20, 
-                  height: 20, 
-                  child: CircularProgressIndicator(strokeWidth: 2)
-                ),
-                error: (err, stack) => _buildStatusIndicator(false),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              ref.watch(connectionProvider).serverName.isEmpty ? 'AI Server' : ref.watch(connectionProvider).serverName,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.5,
+                fontSize: 18,
               ),
+            ),
+            Text(
+              'Orynthex Monitor',
+              style: TextStyle(
+                color: Colors.white.withOpacity(0.5),
+                fontSize: 12,
+                letterSpacing: 1,
+              ),
+            ),
+          ],
+        ),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 16.0),
+            child: Center(
+              child: HealthStatusIndicator(),
             ),
           )
         ],
@@ -181,46 +189,4 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatusIndicator(bool isOnline) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: (isOnline ? AppTheme.green : AppTheme.red).withOpacity(0.2),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: (isOnline ? AppTheme.green : AppTheme.red).withOpacity(0.5),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(
-              color: isOnline ? AppTheme.green : AppTheme.red,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: (isOnline ? AppTheme.green : AppTheme.red).withOpacity(0.5),
-                  blurRadius: 4,
-                  spreadRadius: 1,
-                )
-              ]
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            isOnline ? 'ONLINE' : 'OFFLINE',
-            style: TextStyle(
-              color: isOnline ? AppTheme.green : AppTheme.red,
-              fontSize: 10,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.database import engine
 from sqlalchemy import text
 from backend.models import Base
-from backend.routers import telemetry, models, dashboard, live, devices, requests, analytics, logs, settings, server, ollama, topology
+from backend.routers import telemetry, models, dashboard, live, devices, requests, analytics, logs, settings, server, ollama, topology, health
 from backend.collectors.system_stats import start_collector
 
 # Create database tables
@@ -46,6 +46,7 @@ app.include_router(settings.router)
 app.include_router(server.router)
 app.include_router(ollama.router)
 app.include_router(topology.router)
+app.include_router(health.router)
 
 @app.get("/")
 def read_root():

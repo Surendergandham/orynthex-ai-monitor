@@ -81,6 +81,26 @@ class DashboardSummary {
   }
 }
 
+class ServerHealth {
+  final bool backend;
+  final bool ollama;
+  final String overallStatus;
+
+  ServerHealth({
+    required this.backend,
+    required this.ollama,
+    required this.overallStatus,
+  });
+
+  factory ServerHealth.fromJson(Map<String, dynamic> json) {
+    return ServerHealth(
+      backend: json['backend'] ?? false,
+      ollama: json['ollama'] ?? false,
+      overallStatus: json['overall_status'] ?? 'offline',
+    );
+  }
+}
+
 class ApiClient {
   final Dio _dio;
 
@@ -92,6 +112,20 @@ class ApiClient {
       return DashboardSummary.fromJson(response.data);
     } catch (e) {
       throw Exception('Failed to fetch dashboard summary: $e');
+    }
+  }
+
+  Future<ServerHealth> getHealth() async {
+    try {
+      final response = await _dio.get('/health/');
+      return ServerHealth.fromJson(response.data);
+    } catch (e) {
+      // If we fail to reach the backend, we are completely offline
+      return ServerHealth(
+        backend: false,
+        ollama: false,
+        overallStatus: 'offline',
+      );
     }
   }
 
