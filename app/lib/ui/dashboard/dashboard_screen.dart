@@ -18,6 +18,7 @@ class DashboardScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -164,11 +165,11 @@ class DashboardScreen extends ConsumerWidget {
                   childAspectRatio: 1.2,
                   children: [
                     MetricCard(
-                      title: 'DEVICES',
-                      value: '${summary.totalDevices}',
+                      title: 'ACTIVE AI CLIENTS',
+                      value: '${summary.activeClients}',
                       glowColor: AppTheme.cyan,
                       icon: const Icon(Icons.devices, color: AppTheme.cyan, size: 16),
-                      subtitle: 'Connected Clients',
+                      subtitle: 'Last 5 Minutes',
                     ),
                     MetricCard(
                       title: 'REQUESTS',

@@ -59,13 +59,13 @@ class MetricSnapshot {
 class DashboardSummary {
   final String status;
   final MetricSnapshot? latestMetrics;
-  final int totalDevices;
+  final int activeClients;
   final int totalRequests;
 
   DashboardSummary({
     required this.status,
     this.latestMetrics,
-    required this.totalDevices,
+    required this.activeClients,
     required this.totalRequests,
   });
 
@@ -75,7 +75,7 @@ class DashboardSummary {
       latestMetrics: json['latest_metrics'] != null
           ? MetricSnapshot.fromJson(json['latest_metrics'])
           : null,
-      totalDevices: json['total_devices'] ?? 0,
+      activeClients: json['active_clients'] ?? 0,
       totalRequests: json['total_requests'] ?? 0,
     );
   }
